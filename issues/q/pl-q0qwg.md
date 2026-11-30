@@ -2,7 +2,7 @@
 id: pl-q0qwg
 title: Print an issue's file path
 type: feature
-status: open
+status: closed
 priority: low
 created: 2026-11-29
 ---

@@ -349,8 +349,31 @@ def test_show_json(sample: Config, capsys: pytest.CaptureFixture[str]) -> None:
     assert capsys.readouterr().out == (
         '{"id": "pl-low01", "title": "Low child", "type": "task", "status": "open", '
         '"priority": "low", "parent": "pl-epic1", "labels": ["a", "b"], "created": "2026-01-01", '
-        '"body": "", "blocks": []}\n'
+        '"body": "", "path": "issues/l/pl-low01.md", "blocks": []}\n'
     )
+
+
+def test_show_path(sample: Config, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["show", "low01", "--path"]) == 0
+    assert capsys.readouterr().out == "issues/l/pl-low01.md\n"
+
+
+def test_show_path_finds_malformed_issue(sample: Config,
+                                         capsys: pytest.CaptureFixture[str]) -> None:
+    write_raw(sample, "pl-bad01", "junk\n")
+    assert main(["show", "bad01", "--path"]) == 0
+    assert capsys.readouterr().out == "issues/b/pl-bad01.md\n"
+
+
+def test_show_path_rejects_comments(sample: Config, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["show", "low01", "--path", "--comments"]) == 1
+    assert "--path and --comments cannot be used together" in capsys.readouterr().err
+
+
+def test_show_path_excludes_json(sample: Config) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["show", "low01", "--path", "--json"])
+    assert exit_info.value.code == 2
 
 
 def test_show_ignores_unrelated_corrupt_file(sample: Config, capsys: pytest.CaptureFixture[str]) -> None:
