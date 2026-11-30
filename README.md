@@ -40,6 +40,7 @@ punch search 'retry|backoff'      # title or body, case-insensitive; takes list'
 punch search retry --context 1    # plus each hit's matching lines (file line numbers), 1 line either side
 punch show pl-7k3qx                # or any unique start: pl-7k, 7k3
 punch show 7k3 --json             # header fields plus body
+punch show 7k3 --path             # just the file's path, to edit the body in an editor
 punch close pl-7k3qx
 punch close 7k3 --comment "Fixed by the retry change." --author claude
 punch comment 7k3 --author claude --body "Tried X; blocked on Y."   # author: flag, $PUNCH_AUTHOR, git

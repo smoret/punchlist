@@ -244,10 +244,19 @@ def _print_issues(config: Config, issues: list[Issue], as_json: bool,
 
 
 def cmd_show(args: argparse.Namespace) -> int:
-    """Print one issue's file, or with --json its fields plus `body`; --comments adds those."""
+    """Print one issue's file, or with --json its fields plus `body`; --comments adds those.
+
+    --path prints only the file's path, without parsing it, so it still finds a
+    malformed issue for an editor to fix.
+    """
     config: Config = _load()
     issue_id: str = resolve_id(config, args.id)
     path: Path = config.issue_path(issue_id)
+    if args.path:
+        if args.comments:
+            raise PunchError("--path and --comments cannot be used together")
+        print(display_path(path, Path.cwd().resolve()))
+        return 0
     text: str = read_text(path)
     issue: Issue = parse_issue(text, config, path)
     comments: list[Comment] = load_comments(config, issue_id) if args.comments else []
@@ -721,7 +730,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     show = sub.add_parser("show", help="print an issue")
     show.add_argument("id", help="an issue id, or any unique start of one")
-    show.add_argument("--json", action="store_true", help="header fields plus body as JSON")
+    show_format = show.add_mutually_exclusive_group()
+    show_format.add_argument("--json", action="store_true",
+                             help="header fields plus body as JSON")
+    show_format.add_argument("--path", action="store_true",
+                             help="only the issue file's path, to open in an editor")
     show.add_argument("--comments", action="store_true",
                       help="also print its comments, oldest first")
     show.set_defaults(func=cmd_show)
