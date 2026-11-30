@@ -38,6 +38,7 @@ The deciding requirement: **issue changes are files in the project's own git rep
 - **Buckets** keep every folder small. GitHub's web UI lists only the first 1,000 entries in a folder, and a tracker's issues outlive that quickly since closed issues stay on disk. The bucket is the first `fanout` characters of the id's random part -- not the prefix, which is constant and would put everything in one folder. With the default `fanout` of 1 there are 32 buckets, so a folder reaches 1,000 entries at about 32,000 issues.
 - Buckets had to land before the first real import: moving files later would put a rename of every issue into history. Changing `fanout` on an existing project has the same cost, so `check` treats a file in the wrong bucket as an error rather than quietly following it.
 - One function maps an id to its path (`Config.issue_path`); nothing else builds issue paths. Short-id lookup searches every bucket.
+- A body is edited by hand, so the change is a reviewable diff; `punch show <id> --path` prints where the file is. It doesn't parse the file, so a malformed issue can still be found and fixed.
 - Status is a field, not a folder, for the same reason.
 - Closed issues stay on disk with `status: closed`; `list` and `search` show every other status by default.
 - Files are UTF-8. By default they are written with the platform's line endings, so a Windows checkout under `core.autocrlf` sees no churn; a repository that fixes its endings on disk (`.gitattributes` `eol=lf`) sets `line_endings` to match (see Config). Reads accept either.

@@ -4,6 +4,7 @@ title: Print an issue's file path
 type: feature
 status: closed
 priority: low
+related: pl-m4gzt
 created: 2026-11-29
 ---
 
